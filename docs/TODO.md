@@ -131,23 +131,24 @@
 
 ---
 
-## Phân công song song cho Nhóm 4 Thành viên (Tránh xung đột & Không chờ nhau)
+## Phân công song song cho Nhóm 4 Thành viên (Bản chốt v4 – Tránh xung đột & Không chờ nhau)
 
-> **Nguyên tắc chia:** Hệ thống tách 2 Repository độc lập (`small-shop-pos-backend` và `small-shop-pos-frontend`). Nhóm làm theo **4 Sprint ngắn**, tạo nhánh `feature/<ma-viec>` từ `dev` trên từng repo tương ứng và mở Pull Request gộp vào `dev`.
+> **Nguyên tắc chia:** Hệ thống tách 2 Repository độc lập (`small-shop-pos-backend` và `small-shop-pos-frontend`). Nhóm làm theo **5 Sprint (`Sprint 0 → Sprint 4`, 38 Issues `POS-01` → `POS-38`)**, tạo nhánh theo quy tắc Gitflow từ `dev` trên từng repo tương ứng và mở Pull Request gộp vào `dev`.
 
-| Thành viên | Vai trò chính | Các đầu việc phụ trách (`TODO`) | Repo & Thư mục sở hữu chính (Hạn chế conflict) |
+| Thành viên | Vai trò chính | Các đầu việc phụ trách (`POS-01..POS-38`) | Repo & Thư mục sở hữu chính (Hạn chế conflict) |
 | :--- | :--- | :--- | :--- |
-| **Thành viên 1** *(Trưởng nhóm / Core BE)* | Hạ tầng DB, Bảo mật & Lõi Đồng bộ Tồn kho | `T0.1`, `T0.2`, `T1.1`, `T1.2`, `T1.3`, `T3.1`, `T3.2`, `T3.3`, `T3.4`, `T4.3` | **Backend Repo:** `common/security`, `common/exception`, `modules/inventory`, `modules/orders`, `tests/` |
-| **Thành viên 2** *(Backend Modules)* | Nghiệp vụ Sản phẩm, Khách hàng, Audit, Báo cáo & Backup | `T1.4`, `T2.1`, `T2.2`, `T2.3`, `T4.1`, `T4.2` | **Backend Repo:** `common/audit`, `modules/products`, `modules/customers`, `modules/reports`, `modules/backup` |
-| **Thành viên 3** *(Frontend Core & POS)* | Khung React, Đăng nhập, Bán hàng POS, In Bill & Hóa đơn | `T5.1`, `T5.2`, `T5.3`, `T5.6` | **Frontend Repo:** `src/services`, `src/components`, `src/pages/pos`, `src/pages/customers` |
-| **Thành viên 4** *(Frontend Admin, QA & Docs)* | Giao diện Quản trị Kho/SP/Báo cáo, Kiểm thử & Tài liệu Bài 3 | `T5.4`, `T5.5`, `T5.7`, `T6.1`, `T6.2`, `T6.3` | **Frontend Repo:** `pages/products`, `pages/inventory`, `pages/reports` & **Backend Repo:** `docs/` |
+| **Vi Văn Huy** *(Team Lead & Core Backend)* | Kiến trúc, PR review, JWT/RBAC (`POS-06..08`), Core Orders & Khóa dòng tồn kho (`POS-16..20`) | `POS-01`, `POS-04`, `POS-06`, `POS-07`, `POS-08`, `POS-16`, `POS-17`, `POS-18`, `POS-19`, `POS-20`, `POS-37` | **Backend Repo:** `common/security/`, `InventoryOrderSyncService`, `OrderController` & `OrderService` |
+| **Nguyễn Thành Vũ** *(Backend & Database Dev)* | PostgreSQL 16, Flyway (`V1`/`V2`), Sản phẩm (`products`), Khách hàng, Nhập/Chỉnh kho & Backup | `POS-02`, `POS-10`, `POS-11`, `POS-12`, `POS-13`, `POS-14`, `POS-15`, `POS-23`, `POS-35` | **Backend Repo:** `db/migration/`, `modules/products/`, `modules/customers/`, `InventoryStockAdminService`, `modules/backup/` |
+| **Tạ Khánh Toàn** *(Frontend Dev)* | React 19 + TailwindCSS, màn hình `/pos`, quét mã vạch USB/HID, in nhiệt 58/80mm & Admin UI | `POS-24`, `POS-25`, `POS-26`, `POS-27`, `POS-28`, `POS-29`, `POS-30`, `POS-31`, `POS-32`, `POS-33` | **Frontend Repo:** `src/services/api/`, `src/components/`, `src/pages/{pos,products,inventory,customers,orders,reports}/` |
+| **Dương Quang Trung** *(Backend Support, QA & Docs)* | `GlobalExceptionHandler` (`POS-05`), Audit Logs, Reports, `OrderQueryController` (`POS-21`), Test `QAS-02` & Docs | `POS-03`, `POS-05`, `POS-09`, `POS-21`, `POS-22`, `POS-34`, `POS-36`, `POS-38` | **Backend Repo:** `common/exception/`, `common/audit/`, `modules/reports/`, `OrderQueryController`, `src/test/`, `docs/` |
 
 ### Lịch chạy song song 4 người theo Sprint (Không bị nghẽn)
 
-| Sprint | Thành viên 1 | Thành viên 2 | Thành viên 3 | Thành viên 4 | Điểm đồng bộ (Merge vào `dev`) |
+| Sprint | Vi Văn Huy | Nguyễn Thành Vũ | Tạ Khánh Toàn | Dương Quang Trung | Điểm đồng bộ (Merge vào `dev`) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Sprint 1** *(Khởi động & Khung)* | `T0.1–T0.2` (Chạy DB + Flyway) → `T1.1–T1.3` (Security/JWT) | `T2.1` + `T1.4` (`Product/Category/Audit` Entity & Repo từ `V1__init_schema.sql`) | `T5.1` + `T5.2` (Axios, AuthContext, Layout, Login UI) | Thiết kế bộ khung UI & mock dữ liệu cho `T5.4–T5.5` + Khởi tạo sườn Tài liệu Bài 3 (`T6.1`) | Merge Security + Entity + UI Layout lên `dev` |
-| **Sprint 2** *(Lõi nghiệp vụ)* | `T3.1–T3.2` (`InventoryService` khóa dòng) → `T3.3–T3.4` (`OrderService`) | `T2.2` (`ProductController`) + `T2.3` (`Customer` CRUD) | `T5.3` (Màn hình POS, quét mã vạch, in bill 58/80mm) | `T5.4` (Trang Sản phẩm) + `T5.5` (Trang Quản lý Kho) | Nối API thật cho POS, Sản phẩm, Kho |
-| **Sprint 3** *(Hoàn thiện & Test)* | `T4.3` (JUnit Concurrency Test chống âm kho) + Fix lỗi đồng bộ | `T4.1` (Báo cáo doanh thu) + `T4.2` (Backup `pg_dump`) | `T5.6` (Khách hàng, Lịch sử hóa đơn, Hủy đơn `OWNER`) | `T5.7` (Trang Báo cáo & Backup) + Test End-to-End 2 tab POS | Đóng băng tính năng (Feature Freeze) |
-| **Sprint 4** *(Tài liệu & Bảo vệ)* | Rà soát tối ưu hiệu năng `< 2s` & chuẩn bị trả lời phần Concurrency | Chuẩn bị demo phần Products/Reports/Backup | Quay/chụp minh họa demo luồng POS & Hủy đơn | `T6.1`, `T6.2`, `T6.3` (Hoàn thiện SAD Bài 3, Hướng dẫn chạy & Báo cáo cuối kỳ) | Merge `dev` → `main` & Nộp bài |
+| **Sprint 0** *(Nền tảng)* | `POS-01` *(Done)*, `POS-04` (DB local + Flyway) | `POS-02` *(Done)* (Flyway V1/V2) | Hỗ trợ review / kiểm thử chéo | `POS-03` *(Done)* (Bài 1–3 SAD + 7 sơ đồ) | Thông kết nối PostgreSQL 16 & Flyway |
+| **Sprint 1** *(Core & Auth)* | `POS-06`, `POS-07`, `POS-08` (BCrypt Seed, JWT, RBAC 3 vai trò) | `POS-10` (`Category`/`Product` Entity & Repo) | `POS-24`, `POS-25` (Axios, AuthContext, MainLayout, `/login`) | `POS-05` (`GlobalExceptionHandler` 400/404/409) | Merge Security, Exception & UI Auth lên `dev` |
+| **Sprint 2** *(Modules & Admin UI)* | `POS-16` (`@Lock PESSIMISTIC_WRITE` theo `id ASC` trong `ProductRepository`) | `POS-11..15` (CRUD SP, barcode API, Customers, Inventory Ledger & `InventoryStockAdminService`) | `POS-30`, `POS-31` (Trang `/products` & `/inventory`) | `POS-09` (`AuditLog` JSONB) | Nối API thật cho Sản phẩm, Khách hàng & Quản trị Kho |
+| **Sprint 3** *(POS & Concurrency)* | `POS-17..20` (`InventoryOrderSyncService` + `OrderService` tạo/hủy đơn) | `POS-23` (Module `backup` + `backup.sh`) | `POS-26..29` (Màn hình `/pos`, quét USB/HID, xử lý `409`, in nhiệt 58/80mm) | `POS-21`, `POS-22` (`OrderQueryController` lọc đơn + `reports`) | Chạy thông luồng POS bán hàng & khóa đồng thời |
+| **Sprint 4** *(QA, Docs & Release)* | `POS-37` (Rà soát `< 2s`, review & merge `dev → main` 2 repo) | `POS-35` (Kiểm thử Docker Compose & diễn tập khôi phục `RTO <= 4h`) | `POS-32`, `POS-33` (Trang `/customers`, `/orders`, `/reports`) | `POS-34`, `POS-36`, `POS-38` (JUnit `QAS-02`, Test E2E 2 tab POS & Báo cáo cuối kỳ) | Merge `dev` → `main` & Nộp bài bảo vệ |
 

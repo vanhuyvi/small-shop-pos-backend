@@ -122,10 +122,10 @@ Hệ thống giữ nhất quán quyết định kiến trúc từ Bài kiểm tr
 - **Repository 1 – Backend (`small-shop-pos-backend`):**
   - `pom.xml`: Spring Boot `3.5.3` (Java `21`), `spring-boot-starter-web`, `data-jpa`, `security`, `validation`, `actuator`, `postgresql`, `flyway-core`, `flyway-database-postgresql`, `jjwt 0.13.0`.
   - `src/main/java/com/shoppos/common/`: Chứa 4 gói hạ tầng dùng chung `security`, `exception`, `audit`, `config`.
-  - `src/main/java/com/shoppos/modules/`: Chứa 6 mô-đun nghiệp vụ độc lập `orders`, `inventory`, `products`, `customers`, `reports`, `backup`. Bên trong mỗi mô-đun chia đều 5 gói con: `controller/`, `service/`, `repository/`, `entity/`, `dto/`.
+  - `src/main/java/com/shoppos/modules/`: Chứa 6 mô-đun nghiệp vụ độc lập `orders`, `inventory`, `products`, `customers`, `reports`, `backup`. Bên trong mỗi mô-đun chia đều 5 gói con: `controller/`, `service/`, `repository/`, `entity/`, `dto/` (trong đó `modules/orders/controller` tách `OrderController` cho ghi/hủy đơn và `OrderQueryController` cho truy vấn/lọc đơn; `modules/inventory/service` tách `InventoryOrderSyncService` cho đồng bộ POS và `InventoryStockAdminService` cho nhập/điều chỉnh kho).
 - **Repository 2 – Frontend (`small-shop-pos-frontend`):**
   - `package.json`: React `19.3.1`, React Router `7.18.7`, Axios `1.22.0`, Lucide React `1.89.0`, TailwindCSS `4.3.5`, TypeScript `7.0.2`, Vite `8.4.2`.
-  - `src/pages/{pos, inventory, products, customers, reports}/`: Tách màn hình theo từng phân hệ.
+  - `src/pages/{pos, inventory, products, customers, orders, reports}/`: Tách màn hình theo từng phân hệ.
   - `src/services/api/`, `src/components/`, `src/types/`: Tách lớp gọi API, giao diện dùng chung và kiểu dữ liệu TypeScript.
 
 ### 4.2. Đặc tả Hợp đồng REST API & Phạm vi chức năng Demo
@@ -143,12 +143,12 @@ Bảng dưới đây đặc tả đầy đủ các API phục vụ chức năng 
 | | `PATCH /api/products/{id}/status` | `OWNER`, `WAREHOUSE` | Ngừng kinh doanh (`active = false`) thay vì xóa cứng để bảo toàn lịch sử hóa đơn. |
 | **Khách hàng** | `GET /api/customers?q=` · `POST /api/customers` · `PUT /api/customers/{id}` | Authenticated | Xem danh sách, tìm nhanh theo SĐT tại quầy, thêm/sửa khách hàng. |
 | | `GET /api/customers/{id}/orders` | Authenticated | Xem lịch sử các hóa đơn đã mua của khách hàng. |
-| **Kho & Đồng bộ tồn** | `POST /api/inventory/import` | `OWNER`, `WAREHOUSE` | Nhập hàng tăng tồn kho (`IMPORT_IN`), khóa dòng `FOR UPDATE`, ghi sổ cái kho. |
-| | `POST /api/inventory/adjust` | `OWNER`, `WAREHOUSE` | Điều chỉnh kiểm kê (`ADJUST`, bắt buộc lý do), chặn nếu làm tồn `< 0`, ghi `audit_logs`. |
+| **Kho & Đồng bộ tồn** | `POST /api/inventory/import` | `OWNER`, `WAREHOUSE` | (`InventoryStockAdminService`) Nhập hàng tăng tồn kho (`IMPORT_IN`), khóa dòng `FOR UPDATE`, ghi sổ cái kho. |
+| | `POST /api/inventory/adjust` | `OWNER`, `WAREHOUSE` | (`InventoryStockAdminService`) Điều chỉnh kiểm kê (`ADJUST`, bắt buộc lý do), chặn nếu làm tồn `< 0`, ghi `audit_logs`. |
 | | `GET /api/inventory/transactions?productId=&type=` | `OWNER`, `WAREHOUSE` | Xem & lọc lịch sử biến động tồn kho (`SALE_OUT`, `CANCEL_IN`, `IMPORT_IN`, `ADJUST`). |
-| **Bán hàng POS & Hóa đơn** | `POST /api/orders` | `OWNER`, `CASHIER` | **Nghiệp vụ lõi:** Tạo hóa đơn + gọi `InventoryService.reserveStock` trong 1 `@Transactional` (`< 2s`, trả `201` hoặc `409` nếu thiếu hàng). |
-| | `GET /api/orders?from=&to=&status=&orderCode=` | Authenticated | Xem danh sách, lọc hóa đơn theo ngày/trạng thái, xem chi tiết `order_items`. |
-| | `POST /api/orders/{id}/cancel` | `OWNER` | Hủy hóa đơn (bắt buộc lý do), khóa dòng hóa đơn chống hủy 2 lần, cộng hoàn kho (`CANCEL_IN`), ghi `audit_logs`. |
+| **Bán hàng POS & Hóa đơn** | `POST /api/orders` | `OWNER`, `CASHIER` | **Nghiệp vụ lõi (`OrderController`):** Tạo hóa đơn + gọi `InventoryOrderSyncService.reserveStock` trong 1 `@Transactional` (`< 2s`, trả `201` hoặc `409` nếu thiếu hàng). |
+| | `GET /api/orders?from=&to=&status=&orderCode=` | Authenticated | **Truy vấn (`OrderQueryController`):** Xem danh sách, lọc hóa đơn theo ngày/trạng thái, xem chi tiết `order_items`. |
+| | `POST /api/orders/{id}/cancel` | `OWNER` | Hủy hóa đơn (bắt buộc lý do), khóa dòng hóa đơn chống hủy 2 lần, cộng hoàn kho (`CANCEL_IN` qua `InventoryOrderSyncService`), ghi `audit_logs`. |
 | **Báo cáo & Sao lưu** | `GET /api/reports/revenue?from=&to=` | `OWNER` | Thống kê doanh thu, số đơn thành công theo ngày/tháng. |
 | | `GET /api/reports/top-products?from=&to=&limit=` | `OWNER` | Thống kê top sản phẩm bán chạy nhất. |
 | | `GET /api/reports/low-stock` | `OWNER`, `WAREHOUSE` | Danh sách sản phẩm có `stock_qty <= min_stock_threshold`. |

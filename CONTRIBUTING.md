@@ -42,9 +42,10 @@ Cú pháp bắt buộc: `<type>(<scope>): <mô tả ngắn gọn>`
 
 ## 3. Phân vùng sở hữu để tránh xung đột Git (4 thành viên)
 
-Theo [docs/TODO.md](./docs/TODO.md), mỗi người chỉ chỉnh sửa trong vùng module được phân công:
-- **Thành viên 1 (Core & Concurrency):** `common/security/`, `common/exception/`, `modules/inventory/`, `modules/orders/`, `tests/`
-- **Thành viên 2 (Backend Modules):** `common/audit/`, `modules/products/`, `modules/customers/`, `modules/reports/`, `modules/backup/`
+Theo [docs/TODO.md](./docs/TODO.md), mỗi người chỉ chỉnh sửa trong vùng module được phân công (khớp Jira v4):
+- **Vi Văn Huy (Team Lead & Core Backend):** `common/security/` (JWT/RBAC), `modules/inventory/service/InventoryOrderSyncService.java`, `modules/orders/{OrderController,OrderService,entity,repository}`
+- **Nguyễn Thành Vũ (Backend & DB Dev):** `db/migration/`, `modules/products/`, `modules/customers/`, `modules/inventory/{controller,service/InventoryStockAdminService,entity,repository}`, `modules/backup/`
+- **Dương Quang Trung (Backend Support, QA & Docs):** `common/exception/`, `common/audit/`, `modules/reports/`, `modules/orders/controller/OrderQueryController.java`, `src/test/`, `docs/`
 - **Tệp dùng chung nhạy cảm** (`pom.xml`, `application.yml`, `V1__init_schema.sql`, `SmallShopPosApplication.java`): **Không tự ý sửa** nếu chưa báo cả nhóm; cần thay đổi phải tạo PR nhỏ riêng và báo trưởng nhóm duyệt trước.
 
 ---
@@ -54,7 +55,7 @@ Theo [docs/TODO.md](./docs/TODO.md), mỗi người chỉ chỉnh sửa trong v�
 1. **Giữ đúng 3-Layer & ranh giới Module:**
    - Luồng phụ thuộc một chiều: `controller (@RestController)` → `service (@Service)` → `repository (@Repository)` → `PostgreSQL`.
    - **Cấm** viết truy vấn DB hoặc logic nghiệp vụ trong `controller`.
-   - **Cấm** module này gọi thẳng `Repository` của module khác (VD: `OrderService` muốn trừ kho phải gọi qua `InventoryService`).
+   - **Cấm** module này gọi thẳng `Repository` của module khác (VD: `OrderService` muốn trừ kho phải gọi qua `InventoryOrderSyncService`).
 2. **An toàn đồng bộ tồn kho:**
    - Mọi thao tác làm đổi `products.stock_qty` (bán hàng, hủy đơn, nhập hàng, điều chỉnh) phải chạy trong `@Transactional(rollbackFor = Exception.class)` và khóa dòng theo thứ tự `ORDER BY id ASC` bằng `@Lock(LockModeType.PESSIMISTIC_WRITE)`.
    - Không bỏ ràng buộc `CHECK (stock_qty >= 0)` trong CSDL.

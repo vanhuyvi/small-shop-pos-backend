@@ -8,7 +8,7 @@
 - **Học phần:** Kiến trúc và Thiết kế phần mềm – Trường Đại học Công nghệ Thông tin và Truyền thông (ICTU)
 - **Giảng viên hướng dẫn:** Nguyễn Thanh Hải
 - **Đề tài:** Hệ thống quản lý bán hàng cho cửa hàng nhỏ
-- **Frontend Repository (tách độc lập):** [`huyvi-code/small-shop-pos-frontend`](https://github.com/huyvi-code/small-shop-pos-frontend)
+- **Frontend Repository (tách độc lập):** [`vanhuyvi/small-shop-pos-frontend`](https://github.com/vanhuyvi/small-shop-pos-frontend)
 
 ---
 

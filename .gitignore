@@ -5,9 +5,10 @@ target/
 *.war
 *.class
 
-# Word temp lock files
+# Word temp lock files & Local Excel board
 ~$*.docx
 *.tmp
+*.xlsx
 
 # Environment & Secrets
 .env
